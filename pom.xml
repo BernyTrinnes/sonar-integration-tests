@@ -78,8 +78,6 @@
          **/pom.xml, **/package-info.java
       </sonar.base.exclusions>
       <sonar.exclusions>${sonar.base.exclusions}</sonar.exclusions>
-      <sonar.tests>${project.basedir}</sonar.tests>
-      <sonar.test.inclusions>src/test/java/**</sonar.test.inclusions>
       <sonar.base.report>target/jacoco.xml</sonar.base.report>
       <sonar.coverage.jacoco.xmlReportPaths>${sonar.base.report}</sonar.coverage.jacoco.xmlReportPaths>
    </properties>
