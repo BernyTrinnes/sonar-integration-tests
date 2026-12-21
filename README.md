@@ -8,7 +8,7 @@ The REST resources will be tested using unit and integration tests.\
 The integration tests start a Jetty instance for testing.
 
 ## The modules
- - `coverage`: a module used to analyse the code coverage; needed because this module will add all other modules as
+ - `coverage`: a module used to analyze the code coverage; needed because this module will add all other modules as
     dependencies, to generate the aggregated code coverage
  - `module-common`: a module which contains classes used by all modules,
  - `module-backend/rest-impl`: a module which contains the implementation for the first REST resource,
@@ -19,17 +19,21 @@ The integration tests start a Jetty instance for testing.
 
 ## Build instructions
 From the root directory:
-```console
-foo@bar:~# mvn clean -Pintegration-tests,coverage
-foo@bar:~# mvn package
-foo@bar:~# mvn verify -Pintegration-tests
-foo@bar:~# mvn verify -Pcoverage -DskipTests
+```shell
+mvn clean install -Pintegration-tests,coverage
 ```
 
-Sonar analysis can be triggered using:
-```console
-foo@bar:~# mvn sonar:sonar -Dsonar.host.url=<sonar url>
+The aggregated coverage reports are written to `target/jacoco.xml` and `target/index.html`.
+
+After generating the reports, Sonar analysis can be triggered using:
+```shell
+mvn sonar:sonar -Pcoverage -Dsonar.host.url=<sonar url> -Dsonar.token=<token>
 ```
+If a Sonar edition is in use which supports SCM branch analysis:
+```shell
+mvn sonar:sonar -Pcoverage -Dsonar.host.url=<sonar url> -Dsonar.token=<token> -Dsonar.branch.name=$(git rev-parse --abbrev-ref HEAD)
+```
+
 
 Sonar status:\
 ![Sonar status](sonar-status.png)

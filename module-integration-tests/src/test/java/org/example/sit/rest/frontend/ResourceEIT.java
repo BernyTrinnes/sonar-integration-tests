@@ -3,13 +3,10 @@ package org.example.sit.rest.frontend;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.instanceOf;
-import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThan;
-import static org.hamcrest.Matchers.not;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -22,7 +19,8 @@ import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.RandomUtils;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.example.sit.rest.RequestSpecificationType;
 import org.example.sit.rest.RestResourceTestFactory;
 import org.junit.jupiter.api.BeforeAll;
@@ -38,7 +36,7 @@ class ResourceEIT extends RestResourceTestFactory {
    private static RequestSpecification requestSpecification;
    
    @BeforeAll
-   public static void initRequestSpecification() {
+   static void initRequestSpecification() {
       initRequestSpecifications(PATH_REST_FRONTEND_BASE);
       requestSpecification = requestSpecifications.get(RequestSpecificationType.JSON_SECURED);
    }
@@ -47,20 +45,21 @@ class ResourceEIT extends RestResourceTestFactory {
     * Reset the data before each test.
     */
    @BeforeEach
-   public void setUp() {
+   void setUp() {
       given()
             .spec(requestSpecification)
       .when()
             .delete(PATH_REST_FRONTEND_RESOURCE_E)
       .then()
-            .statusCode(HttpStatus.SC_OK)
+            .statusCode(statusCodeIs(HttpStatus.SC_OK))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("cleared", allOf(instanceOf(Boolean.class), equalTo(Boolean.TRUE)));
+            .body(responseBodyIsNotEmpty())
+            .body("cleared", withMessage("Clearing resources should report cleared=true",
+                  allOf(instanceOf(Boolean.class), equalTo(Boolean.TRUE))));
    }
    
    @Test
-   void test_getAvailability_Success() {
+   void getAvailability_ServiceAvailable_ReturnsAvailability() {
       final long timestampBeforeRequest = System.currentTimeMillis();
       
       given()
@@ -68,16 +67,18 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .get(PATH_REST_FRONTEND_AVAILABILITY)
       .then()
-            .statusCode(HttpStatus.SC_OK)
+            .statusCode(statusCodeIs(HttpStatus.SC_OK))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("available", allOf(instanceOf(Boolean.class), equalTo(Boolean.TRUE)))
-            .body("timestamp", allOf(instanceOf(Long.class), greaterThanOrEqualTo(timestampBeforeRequest),
-                  lessThan(System.currentTimeMillis())));
+            .body(responseBodyIsNotEmpty())
+            .body("available", withMessage("Availability response should report available=true",
+                  allOf(instanceOf(Boolean.class), equalTo(Boolean.TRUE))))
+            .body("timestamp", withMessage("Availability timestamp should be current",
+                  allOf(instanceOf(Long.class), greaterThanOrEqualTo(timestampBeforeRequest),
+                        lessThan(System.currentTimeMillis()))));
    }
    
    @Test
-   void test_getAllResourceE_NotFound() {
+   void getAllResourceE_NoResources_ReturnsNotFound() {
       assertNoResourceEAvailable();
    }
    
@@ -87,16 +88,16 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .get(PATH_REST_FRONTEND_RESOURCE_E)
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assert404Response(responseData);
    }
    
    @Test
-   void test_getAllResourceE_Success() {
+   void getAllResourceE_ResourcesExist_ReturnsResources() {
       createAndPostRandomResourceEData();
    }
    
@@ -109,9 +110,9 @@ class ResourceEIT extends RestResourceTestFactory {
             .when()
             .post(PATH_REST_FRONTEND_RESOURCE_E)
             .then()
-            .statusCode(HttpStatus.SC_CREATED)
+            .statusCode(statusCodeIs(HttpStatus.SC_CREATED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(data, responseData);
@@ -122,13 +123,13 @@ class ResourceEIT extends RestResourceTestFactory {
    
    private Map<String, Object> createRandomResourceEData() {
       final Map<String, Object> data = new LinkedHashMap<>();
-      data.put("id", RandomUtils.nextLong());
-      data.put("param1", RandomUtils.nextInt());
-      data.put("param2", RandomStringUtils.randomAlphanumeric(10));
-      data.put("param3", RandomStringUtils.randomAlphanumeric(11));
-      data.put("param4", RandomUtils.nextLong());
-      data.put("param5", RandomUtils.nextBoolean());
-      data.put("param6", Collections.singletonList(RandomUtils.nextInt()));
+      data.put("id", RandomUtils.secure().randomLong());
+      data.put("param1", RandomUtils.secure().randomInt());
+      data.put("param2", RandomStringUtils.secure().nextAlphanumeric(10));
+      data.put("param3", RandomStringUtils.secure().nextAlphanumeric(11));
+      data.put("param4", RandomUtils.secure().randomLong());
+      data.put("param5", RandomUtils.secure().randomBoolean());
+      data.put("param6", Collections.singletonList(RandomUtils.secure().randomInt()));
       return data;
    }
    
@@ -138,60 +139,86 @@ class ResourceEIT extends RestResourceTestFactory {
    
    private void assertResourceEDataIsCorrect(final Map<String, Object> pOrigData,
          final Map<String, Object> pUpdatedData, final Map<String, Object> pResponseData) {
-      assertThat(pResponseData).containsOnlyKeys("id", "param1", "param2", "param3", "param4", "param5", "param6");
-      assertThat(pResponseData).extractingByKey("id").isInstanceOf(Long.class).isEqualTo(pOrigData.get("id"));
+      assertThat(pResponseData)
+            .as("Resource response should contain only the supported fields")
+            .containsOnlyKeys("id", "param1", "param2", "param3", "param4", "param5", "param6");
+      assertThat(pResponseData)
+            .as("Resource response should preserve the resource id")
+            .extractingByKey("id").isInstanceOf(Long.class).isEqualTo(pOrigData.get("id"));
       
       if (Objects.isNull(pUpdatedData) || pUpdatedData.isEmpty()) {
-         assertThat(pResponseData).extractingByKey("param1").isInstanceOf(Integer.class)
+         assertThat(pResponseData).as("Resource response should preserve param1")
+               .extractingByKey("param1").isInstanceOf(Integer.class)
                .isEqualTo(pOrigData.get("param1"));
-         assertThat(pResponseData).extractingByKey("param2").isInstanceOf(String.class)
+         assertThat(pResponseData).as("Resource response should preserve param2")
+               .extractingByKey("param2").isInstanceOf(String.class)
                .isEqualTo(pOrigData.get("param2"));
-         assertThat(pResponseData).extractingByKey("param3").isInstanceOf(String.class)
+         assertThat(pResponseData).as("Resource response should preserve param3")
+               .extractingByKey("param3").isInstanceOf(String.class)
                .isEqualTo(pOrigData.get("param3"));
-         assertThat(pResponseData).extractingByKey("param4").isInstanceOf(Long.class)
+         assertThat(pResponseData).as("Resource response should preserve param4")
+               .extractingByKey("param4").isInstanceOf(Long.class)
                .isEqualTo(pOrigData.get("param4"));
-         assertThat(pResponseData).extractingByKey("param5").isInstanceOf(Boolean.class)
+         assertThat(pResponseData).as("Resource response should preserve param5")
+               .extractingByKey("param5").isInstanceOf(Boolean.class)
                .isEqualTo(pOrigData.get("param5"));
-         assertThat(pResponseData).extractingByKey("param6").isInstanceOf(List.class).asList().hasSize(1)
+         assertThat(pResponseData).as("Resource response should preserve the single-item param6 list")
+               .extractingByKey("param6").isInstanceOf(List.class)
+               .asInstanceOf(InstanceOfAssertFactories.LIST)
+               .hasSize(1)
                .isEqualTo(pOrigData.get("param6"));
          return;
       }
       
       if (pUpdatedData.containsKey("param1")) {
-         assertThat(pResponseData).extractingByKey("param1").isInstanceOf(Integer.class)
+         assertThat(pResponseData).as("Updated resource response should contain the new param1")
+               .extractingByKey("param1").isInstanceOf(Integer.class)
                .isEqualTo(pUpdatedData.get("param1")).isNotEqualTo(pOrigData.get("param1"));
       } else {
-         assertThat(pUpdatedData).doesNotContainKey("param1");
+         assertThat(pUpdatedData).as("Unchanged resource should not include param1 in the update")
+               .doesNotContainKey("param1");
       }
       if (pUpdatedData.containsKey("param2")) {
-         assertThat(pResponseData).extractingByKey("param2").isInstanceOf(String.class)
+         assertThat(pResponseData).as("Updated resource response should contain the new param2")
+               .extractingByKey("param2").isInstanceOf(String.class)
                .isEqualTo(pUpdatedData.get("param2")).isNotEqualTo(pOrigData.get("param2"));
       } else {
-         assertThat(pUpdatedData).doesNotContainKey("param2");
+         assertThat(pUpdatedData).as("Unchanged resource should not include param2 in the update")
+               .doesNotContainKey("param2");
       }
       if (pUpdatedData.containsKey("param3")) {
-         assertThat(pResponseData).extractingByKey("param3").isInstanceOf(String.class)
+         assertThat(pResponseData).as("Updated resource response should contain the new param3")
+               .extractingByKey("param3").isInstanceOf(String.class)
                .isEqualTo(pUpdatedData.get("param3")).isNotEqualTo(pOrigData.get("param3"));
       } else {
-         assertThat(pUpdatedData).doesNotContainKey("param3");
+         assertThat(pUpdatedData).as("Unchanged resource should not include param3 in the update")
+               .doesNotContainKey("param3");
       }
       if (pUpdatedData.containsKey("param4")) {
-         assertThat(pResponseData).extractingByKey("param4").isInstanceOf(Long.class)
+         assertThat(pResponseData).as("Updated resource response should contain the new param4")
+               .extractingByKey("param4").isInstanceOf(Long.class)
                .isEqualTo(pUpdatedData.get("param4")).isNotEqualTo(pOrigData.get("param4"));
       } else {
-         assertThat(pUpdatedData).doesNotContainKey("param4");
+         assertThat(pUpdatedData).as("Unchanged resource should not include param4 in the update")
+               .doesNotContainKey("param4");
       }
       if (pUpdatedData.containsKey("param5")) {
-         assertThat(pResponseData).extractingByKey("param5").isInstanceOf(Boolean.class)
+         assertThat(pResponseData).as("Updated resource response should contain the new param5")
+               .extractingByKey("param5").isInstanceOf(Boolean.class)
                .isEqualTo(pUpdatedData.get("param5")).isNotEqualTo(pOrigData.get("param5"));
       } else {
-         assertThat(pUpdatedData).doesNotContainKey("param5");
+         assertThat(pUpdatedData).as("Unchanged resource should not include param5 in the update")
+               .doesNotContainKey("param5");
       }
       if (pUpdatedData.containsKey("param6")) {
-         assertThat(pResponseData).extractingByKey("param6").isInstanceOf(List.class).asList().hasSize(1)
+         assertThat(pResponseData).as("Updated resource response should contain the new param6 list")
+               .extractingByKey("param6").isInstanceOf(List.class)
+               .asInstanceOf(InstanceOfAssertFactories.LIST)
+               .hasSize(1)
                .isEqualTo(pUpdatedData.get("param6")).isNotEqualTo(pOrigData.get("param6"));
       } else {
-         assertThat(pUpdatedData).doesNotContainKey("param6");
+         assertThat(pUpdatedData).as("Unchanged resource should not include param6 in the update")
+               .doesNotContainKey("param6");
       }
    }
    
@@ -201,42 +228,28 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .get(PATH_REST_FRONTEND_RESOURCE_E)
       .then()
-            .statusCode(HttpStatus.SC_OK)
+            .statusCode(statusCodeIs(HttpStatus.SC_OK))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
-      assertThat(responseData).hasSize(1);
-      assertResourceEDataIsCorrect(pResourceEData, responseData.get(0));
+      assertThat(responseData)
+            .as("The resource collection should contain exactly one resource")
+            .hasSize(1);
+      assertResourceEDataIsCorrect(pResourceEData, responseData.getFirst());
    }
    
    @Test
-   void test_createResourceE_MalformedData() {
+   void createResourceE_MalformedJson_ReturnsBadRequest() {
       final Map<String, Object> responseData = given()
             .spec(requestSpecification)
             .body("invalid-json")
       .when()
             .post(PATH_REST_FRONTEND_RESOURCE_E)
       .then()
-            .statusCode(HttpStatus.SC_INTERNAL_SERVER_ERROR)
+            .statusCode(statusCodeIs(HttpStatus.SC_BAD_REQUEST))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .extract().as(new TypeRef<>() {});
-      
-      assert500Response(responseData);
-      assertNoResourceEAvailable();
-   }
-   
-   @Test
-   void test_createResourceE_BadRequest() {
-      final Map<String, Object> responseData = given()
-            .spec(requestSpecification)
-      .when()
-            .post(PATH_REST_FRONTEND_RESOURCE_E)
-      .then()
-            .statusCode(HttpStatus.SC_BAD_REQUEST)
-            .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assert400Response(responseData);
@@ -244,7 +257,23 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_createResourceE_Conflict() {
+   void createResourceE_EmptyRequest_ReturnsBadRequest() {
+      final Map<String, Object> responseData = given()
+            .spec(requestSpecification)
+      .when()
+            .post(PATH_REST_FRONTEND_RESOURCE_E)
+      .then()
+            .statusCode(statusCodeIs(HttpStatus.SC_BAD_REQUEST))
+            .contentType(ContentType.JSON)
+            .body(responseBodyIsNotEmpty())
+            .extract().as(new TypeRef<>() {});
+      
+      assert400Response(responseData);
+      assertNoResourceEAvailable();
+   }
+   
+   @Test
+   void createResourceE_ExistingId_ReturnsConflict() {
       final Map<String, Object> data = createAndPostRandomResourceEData();
       
       given()
@@ -253,16 +282,17 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .post(PATH_REST_FRONTEND_RESOURCE_E)
       .then()
-            .statusCode(HttpStatus.SC_CONFLICT)
+            .statusCode(statusCodeIs(HttpStatus.SC_CONFLICT))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("id", allOf(instanceOf(Long.class), equalTo(data.get("id"))));
+            .body(responseBodyIsNotEmpty())
+            .body("id", withMessage("Conflict response should identify the existing resource",
+                  allOf(instanceOf(Long.class), equalTo(data.get("id")))));
       
       assertOneResourceEAvailable(data);
    }
    
    @Test
-   void test_createResourceE_Success() {
+   void createResourceE_ValidResource_ReturnsCreated() {
       final Map<String, Object> data = createRandomResourceEData();
       
       final Map<String, Object> responseData = given()
@@ -271,9 +301,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .post(PATH_REST_FRONTEND_RESOURCE_E)
       .then()
-            .statusCode(HttpStatus.SC_CREATED)
+            .statusCode(statusCodeIs(HttpStatus.SC_CREATED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(data, responseData);
@@ -281,7 +311,7 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_getResourceE_IdNotNumber() {
+   void getResourceE_NonNumericId_ReturnsNotFound() {
       assertNoResourceEAvailable();
       
       final Map<String, Object> responseData = given()
@@ -290,9 +320,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .get(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assert404Response(responseData);
@@ -300,26 +330,27 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_getResourceE_NotFound() {
+   void getResourceE_UnknownId_ReturnsNotFound() {
       assertNoResourceEAvailable();
       
-      final Long id = RandomUtils.nextLong();
+      final Long id = RandomUtils.secure().randomLong();
       given()
             .spec(requestSpecification)
             .pathParam("id", id)
       .when()
             .get(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("id", allOf(instanceOf(Long.class), equalTo(id)));
+            .body(responseBodyIsNotEmpty())
+            .body("id", withMessage("Not-found response should identify the requested resource",
+                  allOf(instanceOf(Long.class), equalTo(id))));
       
       assertNoResourceEAvailable();
    }
    
    @Test
-   void test_getResourceE_Success() {
+   void getResourceE_ExistingId_ReturnsResource() {
       final Map<String, Object> data = createAndPostRandomResourceEData();
       
       final Map<String, Object> responseData = given()
@@ -328,9 +359,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .get(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_OK)
+            .statusCode(statusCodeIs(HttpStatus.SC_OK))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(data, responseData);
@@ -338,7 +369,7 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_deleteResourceE_IdNotNumber() {
+   void deleteResourceE_NonNumericId_ReturnsNotFound() {
       assertNoResourceEAvailable();
       
       given()
@@ -347,29 +378,30 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .delete(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
-            .body(is(emptyOrNullString()));
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
+            .body(responseBodyIsEmpty());
    }
    
    @Test
-   void test_deleteResourceE_NotFound() {
+   void deleteResourceE_UnknownId_ReturnsNotFound() {
       assertNoResourceEAvailable();
    
-      final Long id = RandomUtils.nextLong();
+      final Long id = RandomUtils.secure().randomLong();
       given()
             .spec(requestSpecification)
             .pathParam("id", id)
       .when()
             .delete(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("id", allOf(instanceOf(Long.class), equalTo(id)));
+            .body(responseBodyIsNotEmpty())
+            .body("id", withMessage("Not-found response should identify the requested resource",
+                  allOf(instanceOf(Long.class), equalTo(id))));
    }
    
    @Test
-   void test_deleteResourceE_Success() {
+   void deleteResourceE_ExistingId_ReturnsOk() {
       final Map<String, Object> data = createAndPostRandomResourceEData();
       
       given()
@@ -378,16 +410,17 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .delete(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_OK)
+            .statusCode(statusCodeIs(HttpStatus.SC_OK))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("deleted", allOf(instanceOf(Long.class), equalTo(data.get("id"))));
+            .body(responseBodyIsNotEmpty())
+            .body("deleted", withMessage("Delete response should identify the deleted resource",
+                  allOf(instanceOf(Long.class), equalTo(data.get("id")))));
       
       assertNoResourceEAvailable();
    }
    
    @Test
-   void test_updateResourceE_IdNotNumber() {
+   void updateResourceE_NonNumericId_ReturnsNotFound() {
       assertNoResourceEAvailable();
       
       given()
@@ -397,17 +430,17 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
-            .body(is(emptyOrNullString()));
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
+            .body(responseBodyIsEmpty());
       
       assertNoResourceEAvailable();
    }
    
    @Test
-   void test_updateResourceE_NotFound() {
+   void updateResourceE_UnknownId_ReturnsNotFound() {
       assertNoResourceEAvailable();
       
-      final Long id = RandomUtils.nextLong();
+      final Long id = RandomUtils.secure().randomLong();
       given()
             .spec(requestSpecification)
             .pathParam("id", id)
@@ -415,16 +448,17 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_NOT_FOUND)
+            .statusCode(statusCodeIs(HttpStatus.SC_NOT_FOUND))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("id", allOf(instanceOf(Long.class), equalTo(id)));
+            .body(responseBodyIsNotEmpty())
+            .body("id", withMessage("Not-found response should identify the requested resource",
+                  allOf(instanceOf(Long.class), equalTo(id))));
       
       assertNoResourceEAvailable();
    }
    
    @Test
-   void test_updateResourceE_BadRequest() {
+   void updateResourceE_EmptyRequest_ReturnsBadRequest() {
       final Map<String, Object> data = createAndPostRandomResourceEData();
       
       given()
@@ -433,26 +467,27 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_BAD_REQUEST)
+            .statusCode(statusCodeIs(HttpStatus.SC_BAD_REQUEST))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
-            .body("id", allOf(instanceOf(Long.class), equalTo(data.get("id"))));
+            .body(responseBodyIsNotEmpty())
+            .body("id", withMessage("Bad-request response should identify the unchanged resource",
+                  allOf(instanceOf(Long.class), equalTo(data.get("id")))));
       
       assertOneResourceEAvailable(data);
    }
    
    @Test
-   void test_updateResourceE_AllFields_Success() {
+   void updateResourceE_AllFieldsValid_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
       dataUpdated.put("id", dataOrig.get("id"));
-      dataUpdated.put("param1", RandomUtils.nextInt());
-      dataUpdated.put("param2", RandomStringUtils.randomAlphanumeric(12));
-      dataUpdated.put("param3", RandomStringUtils.randomAlphanumeric(13));
-      dataUpdated.put("param4", RandomUtils.nextLong());
+      dataUpdated.put("param1", RandomUtils.secure().randomInt());
+      dataUpdated.put("param2", RandomStringUtils.secure().nextAlphanumeric(12));
+      dataUpdated.put("param3", RandomStringUtils.secure().nextAlphanumeric(13));
+      dataUpdated.put("param4", RandomUtils.secure().randomLong());
       dataUpdated.put("param5", !((Boolean) dataOrig.get("param5")));
-      dataUpdated.put("param6", Collections.singletonList(RandomUtils.nextInt()));
+      dataUpdated.put("param6", Collections.singletonList(RandomUtils.secure().randomInt()));
       
       final Map<String, Object> responseData = given()
             .spec(requestSpecification)
@@ -461,9 +496,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, responseData);
@@ -471,12 +506,12 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_updateResourceE_param1_Success() {
+   void updateResourceE_Param1Only_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
       dataUpdated.put("id", dataOrig.get("id"));
-      dataUpdated.put("param1", RandomUtils.nextInt());
+      dataUpdated.put("param1", RandomUtils.secure().randomInt());
       
       final Map<String, Object> dataResponse = given()
             .spec(requestSpecification)
@@ -485,9 +520,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, dataResponse);
@@ -501,12 +536,12 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_updateResourceE_param2_Success() {
+   void updateResourceE_Param2Only_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
       dataUpdated.put("id", dataOrig.get("id"));
-      dataUpdated.put("param2", RandomStringUtils.randomAlphanumeric(12));
+      dataUpdated.put("param2", RandomStringUtils.secure().nextAlphanumeric(12));
       
       final Map<String, Object> dataResponse = given()
             .spec(requestSpecification)
@@ -515,9 +550,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, dataResponse);
@@ -531,12 +566,12 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_updateResourceE_param3_Success() {
+   void updateResourceE_Param3Only_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
       dataUpdated.put("id", dataOrig.get("id"));
-      dataUpdated.put("param3", RandomStringUtils.randomAlphanumeric(13));
+      dataUpdated.put("param3", RandomStringUtils.secure().nextAlphanumeric(13));
       
       final Map<String, Object> dataResponse = given()
             .spec(requestSpecification)
@@ -545,9 +580,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, dataResponse);
@@ -561,12 +596,12 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_updateResourceE_param4_Success() {
+   void updateResourceE_Param4Only_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
       dataUpdated.put("id", dataOrig.get("id"));
-      dataUpdated.put("param4", RandomUtils.nextLong());
+      dataUpdated.put("param4", RandomUtils.secure().randomLong());
       
       final Map<String, Object> dataResponse = given()
             .spec(requestSpecification)
@@ -575,9 +610,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, dataResponse);
@@ -591,7 +626,7 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_updateResourceE_param5_Success() {
+   void updateResourceE_Param5Only_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
@@ -605,9 +640,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, dataResponse);
@@ -621,12 +656,12 @@ class ResourceEIT extends RestResourceTestFactory {
    }
    
    @Test
-   void test_updateResourceE_param6_Success() {
+   void updateResourceE_Param6Only_ReturnsAccepted() {
       final Map<String, Object> dataOrig = createAndPostRandomResourceEData();
       
       final Map<String, Object> dataUpdated = new LinkedHashMap<>();
       dataUpdated.put("id", dataOrig.get("id"));
-      dataUpdated.put("param6", Collections.singletonList(RandomUtils.nextInt()));
+      dataUpdated.put("param6", Collections.singletonList(RandomUtils.secure().randomInt()));
       
       final Map<String, Object> dataResponse = given()
             .spec(requestSpecification)
@@ -635,9 +670,9 @@ class ResourceEIT extends RestResourceTestFactory {
       .when()
             .put(PATH_REST_FRONTEND_RESOURCE_E + "/{id}")
       .then()
-            .statusCode(HttpStatus.SC_ACCEPTED)
+            .statusCode(statusCodeIs(HttpStatus.SC_ACCEPTED))
             .contentType(ContentType.JSON)
-            .body(not(is(emptyOrNullString())))
+            .body(responseBodyIsNotEmpty())
             .extract().as(new TypeRef<>() {});
       
       assertResourceEDataIsCorrect(dataOrig, dataUpdated, dataResponse);

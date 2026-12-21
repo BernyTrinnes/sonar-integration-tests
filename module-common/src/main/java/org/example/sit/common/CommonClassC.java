@@ -20,7 +20,7 @@ public class CommonClassC {
     * @return {@code true} if the string is empty ({@code ""}) or {@code null}, {@code false} otherwise.
     */
    public boolean isStringEmpty(final String pString) {
-      return (null == pString) || (0 == pString.length());
+      return (null == pString) || pString.isEmpty();
    }
    
    /**
@@ -48,7 +48,7 @@ public class CommonClassC {
       }
       final var newString = pString.codePoints().filter(c -> !Character.isWhitespace(c))
             .mapToObj(c -> Character.toString((char) c)).collect(Collectors.joining());
-      return 0 == newString.length();
+      return newString.isEmpty();
    }
    
    /**

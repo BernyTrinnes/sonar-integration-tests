@@ -6,8 +6,7 @@
    <parent>
       <groupId>org.example</groupId>
       <artifactId>sonar-integration-tests</artifactId>
-      <version>1.1.1-SNAPSHOT</version>
-      <relativePath>../pom.xml</relativePath>
+      <version>1.2.0-SNAPSHOT</version>
    </parent>
    
    <artifactId>coverage</artifactId>
@@ -35,19 +34,61 @@
          <artifactId>module-rest-frontend-impl</artifactId>
          <version>${project.version}</version>
       </dependency>
-      <dependency>
-         <groupId>org.example.sit</groupId>
-         <artifactId>module-integration-tests</artifactId>
-         <version>${project.version}</version>
-      </dependency>
    </dependencies>
    
    <build>
       <plugins>
          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+               <skip>true</skip>
+            </configuration>
+         </plugin>
+         
+         <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+               <skip>true</skip>
+            </configuration>
+         </plugin>
+         
+         <plugin>
             <groupId>org.jacoco</groupId>
             <artifactId>jacoco-maven-plugin</artifactId>
             <executions>
+               <execution>
+                  <id>agent-for-ut</id>
+                  <configuration>
+                     <skip>true</skip>
+                  </configuration>
+               </execution>
+               <execution>
+                  <id>agent-for-it</id>
+                  <configuration>
+                     <skip>true</skip>
+                  </configuration>
+               </execution>
+               <execution>
+                  <id>merge-execution-data</id>
+                  <phase>prepare-package</phase>
+                  <goals>
+                     <goal>merge</goal>
+                  </goals>
+                  <configuration>
+                     <fileSets>
+                        <fileSet>
+                           <directory>${project.basedir}/../target</directory>
+                           <includes>
+                              <include>jacoco.exec</include>
+                              <include>jacoco-it.exec</include>
+                           </includes>
+                        </fileSet>
+                     </fileSets>
+                     <destFile>${project.build.directory}/jacoco.exec</destFile>
+                  </configuration>
+               </execution>
                <execution>
                   <id>report</id>
                   <goals>

@@ -1,9 +1,7 @@
 package org.example.sit.rest.backend.dto;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import java.io.IOException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
@@ -14,11 +12,15 @@ import org.junit.jupiter.api.Test;
  */
 class ResourceCDtoTest {
    @Test
-   void test_JSON_serialization() {
+   void toJson_ResourceCDto_ReturnsSerializedJson() {
       final ResourceCDto resourceDto = DtoHelper.createResourceCDto();
       final String expectedJson = getJsonRepresentation(resourceDto);
       
-      DtoHelper.assertDtoToJson(resourceDto, expectedJson);
+      assertDoesNotThrow(() -> {
+         final String actualJson = new ObjectMapper().writeValueAsString(resourceDto);
+         
+         assertEquals(expectedJson, actualJson, "Serialized ResourceCDto should match the expected JSON");
+      }, "Serializing ResourceCDto should not throw an exception");
    }
    
    private String getJsonRepresentation(final ResourceCDto pResourceCDto) {
@@ -30,16 +32,14 @@ class ResourceCDtoTest {
    }
    
    @Test
-   void test_JSON_deserialization() {
+   void fromJson_ValidResourceCDtoJson_ReturnsResourceCDto() {
       final ResourceCDto resourceDtoExpected = DtoHelper.createResourceCDto();
       final String json = getJsonRepresentation(resourceDtoExpected);
       
-      try {
-         final ObjectMapper mapper = new ObjectMapper();
-         final ResourceCDto resourceDto = mapper.readValue(json, ResourceCDto.class);
-         assertEquals(resourceDtoExpected, resourceDto);
-      } catch (final IOException ignored) {
-         fail("Deserialization should not throw an exception.");
-      }
+      assertDoesNotThrow(() -> {
+         final ResourceCDto resourceDto = new ObjectMapper().readValue(json, ResourceCDto.class);
+         
+         assertEquals(resourceDtoExpected, resourceDto, "Deserialized JSON should match the original ResourceCDto");
+      }, "Deserializing valid ResourceCDto JSON should not throw an exception");
    }
 }

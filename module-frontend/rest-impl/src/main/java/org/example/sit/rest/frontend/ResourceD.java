@@ -1,19 +1,19 @@
 package org.example.sit.rest.frontend;
 
 import java.util.AbstractMap;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import org.example.sit.common.resources.ResourceHandler;
-import org.example.sit.common.rest.AbstractBaseResource;
+import org.example.sit.common.rest.BaseResource;
 import org.example.sit.rest.frontend.dto.ResourceDDto;
 
 /**
@@ -22,7 +22,7 @@ import org.example.sit.rest.frontend.dto.ResourceDDto;
 @Path("resource-d")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-public class ResourceD extends AbstractBaseResource {
+public class ResourceD implements BaseResource {
    private final ResourceHandler<ResourceDDto> resourceHandler;
    
    /**
@@ -39,8 +39,10 @@ public class ResourceD extends AbstractBaseResource {
    /**
     * Return the data of all resources.
     *
-    * @return A response containing the data of all resources, or a response with status {@code 404} if there are no
-    * resources available.
+    * @return <ul>
+    *    <li>A response with HTTP status code {@code 200} containing the data of all resources.</li>
+    *    <li>A response with HTTP status code {@code 404} if there are no resources available.</li>
+    * </ul>
     */
    @GET
    public Response getAllResourceD() {
@@ -53,7 +55,7 @@ public class ResourceD extends AbstractBaseResource {
    /**
     * Remove the data of all resources.
     *
-    * @return A response containing the result of the deletion, the result will always be successful.
+    * @return A response with HTTP status code {@code 200} containing the result of the deletion.
     */
    @DELETE
    public Response deleteAllResourceD() {
@@ -65,9 +67,12 @@ public class ResourceD extends AbstractBaseResource {
     * Store the data of the given resource.
     *
     * @param pResourceD The data of the resource.
-    * @return An HTTP status {@code 400} response if the given resource is invalid, or an HTTP status {@code 409}
-    * response if the given resource is already stored, or an HTTP status {@code 201} response containing the data of
-    * the resource itself if it could be stored successfully.
+    * @return <ul>
+    *    <li>A response with HTTP status code {@code 200} containing the data of the resource itself if it could be
+    *    stored successfully.</li>
+    *    <li>A response with HTTP status code {@code 400} if the given resource is invalid.</li>
+    *    <li>A response with HTTP status code {@code 409} if the given resource is already stored.</li>
+    * </ul>
     */
    @POST
    public Response createResourceD(final ResourceDDto pResourceD) {
@@ -86,8 +91,10 @@ public class ResourceD extends AbstractBaseResource {
     * Retrieve the data of the resource with the given ID.
     *
     * @param pIdD The ID of the resource.
-    * @return A response containing the data of the requested resource, or a response with status {@code 404} if there
-    * is no resource with the given ID.
+    * @return <ul>
+    *    <li>A response with HTTP status code {@code 200} containing the data of the requested ressource.</li>
+    *    <li>A response with HTTP status code {@code 404} if the resource with the given ID is not available.</li>
+    * </ul>
     */
    @GET
    @Path("/{id}")
@@ -103,8 +110,10 @@ public class ResourceD extends AbstractBaseResource {
     * Remove the resource with the given ID.
     *
     * @param pIdD The ID of the resource.
-    * @return An HTTP status {@code 404} response if the resource with the given ID is not available, or a response
-    * containing the ID of the removed resource if the removal was successful.
+    * @return <ul>
+    *    <li>A response with HTTP status code {@code 200} containing the ID of the deleted ressource.</li>
+    *    <li>A response with HTTP status code {@code 404} if the resource with the given ID is not available.</li>
+    * </ul>
     */
    @DELETE
    @Path("/{id}")
@@ -114,7 +123,7 @@ public class ResourceD extends AbstractBaseResource {
       }
       
       this.resourceHandler.removeResource(pIdD);
-      return Response.ok().entity(new AbstractMap.SimpleEntry<>("deleted", Long.valueOf(pIdD))).build();
+      return Response.ok().entity(new AbstractMap.SimpleEntry<>("deleted", pIdD)).build();
    }
    
    /**
@@ -122,9 +131,12 @@ public class ResourceD extends AbstractBaseResource {
     *
     * @param pIdD The ID of the resource.
     * @param pResourceDDtoNew The updated data of the resource.
-    * @return An HTTP status {@code 400} response if the given resource is invalid, or an HTTP status {@code 404}
-    * response if the resource with the given ID is not available, or an HTTP status {@code 202} response containing
-    * the data of the updated resource if it could be updated successfully.
+    * @return <ul>
+    *    <li>A response with HTTP status code {@code 202} containing the data of the updated resource if it could be
+    *    updated successfully.</li>
+    *    <li>A response with HTTP status code {@code 400} if the given resource is invalid.</li>
+    *    <li>A response with HTTP status code {@code 409} if the given resource is not available.</li>
+    * </ul>
     */
    @PUT
    @Path("/{id}")

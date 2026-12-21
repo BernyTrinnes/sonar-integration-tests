@@ -5,11 +5,11 @@
    
    <groupId>org.example</groupId>
    <artifactId>sonar-integration-tests</artifactId>
-   <version>1.1.1-SNAPSHOT</version>
+   <version>1.2.0-SNAPSHOT</version>
    <packaging>pom</packaging>
    
    <name>Sonar Integration Tests</name>
-   <description>Example of how integration tests executed in a application server can be analyzed by Jacoco/Sonar.</description>
+   <description>Maven multi-module project with unit and integration tests, analyzed by Jacoco/Sonar.</description>
    <inceptionYear>2018</inceptionYear>
    <licenses>
       <license>
@@ -39,10 +39,10 @@
       </developer>
    </developers>
    <scm>
-      <url>https://github.com/BernyTrinnes/sonar-integration-test</url>
+      <url>https://github.com/BernyTrinnes/sonar-integration-tests</url>
       <tag>HEAD</tag>
-      <connection>https://github.com/BernyTrinnes/sonar-integration-test.git</connection>
-      <developerConnection>git@github.com:BernyTrinnes/sonar-integration-test.git</developerConnection>
+      <connection>https://github.com/BernyTrinnes/sonar-integration-tests.git</connection>
+      <developerConnection>https://github.com/BernyTrinnes/sonar-integration-tests.git</developerConnection>
    </scm>
    <issueManagement>
       <system>GitHub</system>
@@ -53,35 +53,40 @@
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
       <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
       
-      <level.source>11</level.source>
-      <level.target>${level.source}</level.target>
+      <maven.compiler.release>25</maven.compiler.release>
       
-      <version.dep.lombok>1.18.22</version.dep.lombok>
-      <version.dep.commons.lang>3.12.0</version.dep.commons.lang>
-      <version.dep.jersey>2.35</version.dep.jersey>
-      <version.dep.junit>5.8.1</version.dep.junit>
-      <version.dep.assertj>3.21.0</version.dep.assertj>
-      <version.dep.mockito>4.1.0</version.dep.mockito>
+      <version.dep.lombok>1.18.48</version.dep.lombok>
+      <version.dep.commons.lang>3.22.0</version.dep.commons.lang>
+      <version.dep.jersey>4.0.3</version.dep.jersey>
+      <version.dep.junit>6.1.3</version.dep.junit>
+      <version.dep.assertj>3.27.7</version.dep.assertj>
+      <version.dep.mockito>5.25.0</version.dep.mockito>
       
-      <version.plugin.compiler>3.8.1</version.plugin.compiler>
-      <version.plugin.failsafe>3.0.0-M5</version.plugin.failsafe>
-      <version.plugin.surefire>3.0.0-M5</version.plugin.surefire>
-      <version.plugin.jar>3.2.0</version.plugin.jar>
-      <version.plugin.war>3.3.2</version.plugin.war>
-      <version.plugin.jacoco>0.8.7</version.plugin.jacoco>
-      <version.plugin.sonar>3.9.1.2184</version.plugin.sonar>
+      <version.plugin.dependency>3.11.0</version.plugin.dependency>
+      <version.plugin.resources>3.5.0</version.plugin.resources>
+      <version.plugin.compiler>3.16.0</version.plugin.compiler>
+      <version.plugin.failsafe>3.6.1</version.plugin.failsafe>
+      <version.plugin.surefire>3.6.1</version.plugin.surefire>
+      <version.plugin.jar>3.5.1</version.plugin.jar>
+      <version.plugin.war>3.5.1</version.plugin.war>
+      <version.plugin.jacoco>0.8.16</version.plugin.jacoco>
+      <version.plugin.sonar>5.9.0.7382</version.plugin.sonar>
       
-      <sonar.base.report>target/jacoco.xml</sonar.base.report>
-      <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
+      <report.jacoco.ut>${project.basedir}/target/jacoco.exec</report.jacoco.ut>
+      <report.jacoco.it>${project.basedir}/target/jacoco-it.exec</report.jacoco.it>
       <sonar.base.exclusions>
          **/pom.xml, **/package-info.java
       </sonar.base.exclusions>
       <sonar.exclusions>${sonar.base.exclusions}</sonar.exclusions>
+      <sonar.tests>${project.basedir}</sonar.tests>
+      <sonar.test.inclusions>src/test/java/**</sonar.test.inclusions>
+      <sonar.base.report>target/jacoco.xml</sonar.base.report>
       <sonar.coverage.jacoco.xmlReportPaths>${sonar.base.report}</sonar.coverage.jacoco.xmlReportPaths>
    </properties>
    
    <dependencyManagement>
       <dependencies>
+         <!-- Dependencies with scope compile -->
          <dependency>
             <groupId>org.example.sit</groupId>
             <artifactId>module-common</artifactId>
@@ -108,13 +113,14 @@
             <version>${version.dep.jersey}</version>
          </dependency>
          
+         <!-- Dependencies with scope provided -->
          <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${version.dep.lombok}</version>
-            <scope>provided</scope>
          </dependency>
          
+         <!-- Dependencies with scope import -->
          <dependency>
             <groupId>org.junit</groupId>
             <artifactId>junit-bom</artifactId>
@@ -123,130 +129,148 @@
             <scope>import</scope>
          </dependency>
          
+         <!-- Dependencies with scope test -->
          <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <version>${version.dep.assertj}</version>
-            <scope>test</scope>
          </dependency>
          <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
             <version>${version.dep.mockito}</version>
-            <scope>test</scope>
          </dependency>
          <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
             <version>${version.dep.mockito}</version>
-            <scope>test</scope>
          </dependency>
          <dependency>
             <groupId>org.example.sit</groupId>
             <artifactId>module-common</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>
-            <scope>test</scope>
          </dependency>
       </dependencies>
    </dependencyManagement>
    
    <build>
+      <pluginManagement>
+         <plugins>
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-resources-plugin</artifactId>
+               <version>${version.plugin.resources}</version>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-dependency-plugin</artifactId>
+               <version>${version.plugin.dependency}</version>
+               <executions>
+                  <execution>
+                     <goals>
+                        <goal>properties</goal>
+                     </goals>
+                  </execution>
+               </executions>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-compiler-plugin</artifactId>
+               <version>${version.plugin.compiler}</version>
+               <configuration>
+                  <release>${maven.compiler.release}</release>
+                  <annotationProcessorPaths>
+                     <path>
+                        <groupId>org.projectlombok</groupId>
+                        <artifactId>lombok</artifactId>
+                        <version>${version.dep.lombok}</version>
+                     </path>
+                  </annotationProcessorPaths>
+               </configuration>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-jar-plugin</artifactId>
+               <version>${version.plugin.jar}</version>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-war-plugin</artifactId>
+               <version>${version.plugin.war}</version>
+               <configuration>
+                  <failOnMissingWebXml>false</failOnMissingWebXml>
+               </configuration>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.jacoco</groupId>
+               <artifactId>jacoco-maven-plugin</artifactId>
+               <version>${version.plugin.jacoco}</version>
+               <executions>
+                  <execution>
+                     <id>agent-for-ut</id>
+                     <goals>
+                        <goal>prepare-agent</goal>
+                     </goals>
+                     <configuration>
+                        <append>true</append>
+                        <destFile>${report.jacoco.ut}</destFile>
+                     </configuration>
+                  </execution>
+                  <execution>
+                     <id>agent-for-it</id>
+                     <goals>
+                        <goal>prepare-agent-integration</goal>
+                     </goals>
+                     <configuration>
+                        <append>true</append>
+                        <destFile>${report.jacoco.it}</destFile>
+                        <skip>true</skip>
+                     </configuration>
+                  </execution>
+               </executions>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-surefire-plugin</artifactId>
+               <version>${version.plugin.surefire}</version>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.apache.maven.plugins</groupId>
+               <artifactId>maven-failsafe-plugin</artifactId>
+               <version>${version.plugin.failsafe}</version>
+               <configuration>
+                  <skip>true</skip>
+               </configuration>
+               <executions>
+                  <execution>
+                     <goals>
+                        <goal>integration-test</goal>
+                        <goal>verify</goal>
+                     </goals>
+                  </execution>
+               </executions>
+            </plugin>
+            
+            <plugin>
+               <groupId>org.sonarsource.scanner.maven</groupId>
+               <artifactId>sonar-maven-plugin</artifactId>
+               <version>${version.plugin.sonar}</version>
+            </plugin>
+         </plugins>
+      </pluginManagement>
+      
       <plugins>
-         <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-compiler-plugin</artifactId>
-            <version>${version.plugin.compiler}</version>
-            <configuration>
-               <source>${level.source}</source>
-               <target>${level.target}</target>
-               <annotationProcessorPaths>
-                  <path>
-                     <groupId>org.projectlombok</groupId>
-                     <artifactId>lombok</artifactId>
-                     <version>${version.dep.lombok}</version>
-                  </path>
-               </annotationProcessorPaths>
-            </configuration>
-         </plugin>
-         
-         <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-war-plugin</artifactId>
-            <version>${version.plugin.war}</version>
-            <configuration>
-               <failOnMissingWebXml>false</failOnMissingWebXml>
-            </configuration>
-         </plugin>
-         
-         <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-jar-plugin</artifactId>
-            <version>${version.plugin.jar}</version>
-         </plugin>
-         
-         <plugin>
-            <groupId>org.jacoco</groupId>
-            <artifactId>jacoco-maven-plugin</artifactId>
-            <version>${version.plugin.jacoco}</version>
-            <executions>
-               <execution>
-                  <id>agent-for-ut</id>
-                  <goals>
-                     <goal>prepare-agent</goal>
-                  </goals>
-                  <configuration>
-                     <append>true</append>
-                     <destFile>${report.jacoco.ut}</destFile>
-                  </configuration>
-               </execution>
-            </executions>
-         </plugin>
-         
-         <plugin>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <version>${version.plugin.surefire}</version>
-            <configuration>
-               <skip>false</skip>
-               <includes>
-                  <include>**/Test*.java</include>
-                  <include>**/*Test.java</include>
-                  <include>**/*Tests.java</include>
-                  <include>**/*TestCase.java</include>
-               </includes>
-               <excludes>
-                  <exclude>**/IT*.java</exclude>
-                  <exclude>**/*IT.java</exclude>
-                  <exclude>**/*ITCase.java</exclude>
-               </excludes>
-            </configuration>
-         </plugin>
-         
-         <plugin>
-            <artifactId>maven-failsafe-plugin</artifactId>
-            <version>${version.plugin.failsafe}</version>
-            <executions>
-               <execution>
-                  <goals>
-                     <goal>integration-test</goal>
-                     <goal>verify</goal>
-                  </goals>
-               </execution>
-            </executions>
-            <configuration>
-               <skip>true</skip>
-               <includes>
-                  <include>**/IT*.java</include>
-                  <include>**/*IT.java</include>
-                  <include>**/*ITCase.java</include>
-               </includes>
-            </configuration>
-         </plugin>
-         
          <plugin>
             <groupId>org.sonarsource.scanner.maven</groupId>
             <artifactId>sonar-maven-plugin</artifactId>
-            <version>${version.plugin.sonar}</version>
          </plugin>
       </plugins>
    </build>
@@ -258,111 +282,14 @@
          <modules>
             <module>module-integration-tests</module>
          </modules>
-         
-         <build>
-            <plugins>
-               <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-jar-plugin</artifactId>
-                  <configuration>
-                     <!--
-                        This module doesn't have own source classes, but for the tests to be
-                        executed the packaging needs to be jar, war or ear.
-                        Added the creation of a jar which contains the test classes to stop maven
-                        complaining about empty jar files.
-                      -->
-                     <skipIfEmpty>true</skipIfEmpty>
-                  </configuration>
-                  <executions>
-                     <execution>
-                        <goals>
-                           <goal>test-jar</goal>
-                        </goals>
-                        <phase>package</phase>
-                     </execution>
-                  </executions>
-               </plugin>
-               
-               <plugin>
-                  <groupId>org.jacoco</groupId>
-                  <artifactId>jacoco-maven-plugin</artifactId>
-                  <version>${version.plugin.jacoco}</version>
-                  <executions>
-                     <execution>
-                        <id>agent-for-ut</id>
-                        <goals>
-                           <goal>prepare-agent</goal>
-                        </goals>
-                        <configuration>
-                           <skip>true</skip>
-                        </configuration>
-                     </execution>
-                  </executions>
-               </plugin>
-               
-               <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-surefire-plugin</artifactId>
-                  <configuration>
-                     <skip>true</skip>
-                  </configuration>
-               </plugin>
-               
-               <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-failsafe-plugin</artifactId>
-                  <configuration>
-                     <skip>false</skip>
-                  </configuration>
-               </plugin>
-            </plugins>
-         </build>
       </profile>
       
       <profile>
          <id>coverage</id>
          
          <modules>
-            <module>module-integration-tests</module>
             <module>coverage</module>
          </modules>
-         
-         <build>
-            <plugins>
-               <plugin>
-                  <groupId>org.jacoco</groupId>
-                  <artifactId>jacoco-maven-plugin</artifactId>
-                  <version>${version.plugin.jacoco}</version>
-                  <executions>
-                     <execution>
-                        <id>agent-for-ut</id>
-                        <goals>
-                           <goal>prepare-agent</goal>
-                        </goals>
-                        <configuration>
-                           <skip>true</skip>
-                        </configuration>
-                     </execution>
-                  </executions>
-               </plugin>
-               
-               <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-surefire-plugin</artifactId>
-                  <configuration>
-                     <skip>true</skip>
-                  </configuration>
-               </plugin>
-               
-               <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-failsafe-plugin</artifactId>
-                  <configuration>
-                     <skip>true</skip>
-                  </configuration>
-               </plugin>
-            </plugins>
-         </build>
       </profile>
    </profiles>
 </project>

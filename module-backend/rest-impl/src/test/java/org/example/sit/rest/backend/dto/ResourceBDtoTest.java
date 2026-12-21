@@ -1,9 +1,7 @@
 package org.example.sit.rest.backend.dto;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import java.io.IOException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
@@ -14,11 +12,15 @@ import org.junit.jupiter.api.Test;
  */
 class ResourceBDtoTest {
    @Test
-   void test_JSON_serialization() {
+   void toJson_ResourceBDto_ReturnsSerializedJson() {
       final ResourceBDto resourceDto = DtoHelper.createResourceBDto();
       final String expectedJson = getJsonRepresentation(resourceDto);
       
-      DtoHelper.assertDtoToJson(resourceDto, expectedJson);
+      assertDoesNotThrow(() -> {
+         final ObjectMapper mapper = new ObjectMapper();
+         final String actualJson = mapper.writeValueAsString(resourceDto);
+         assertEquals(expectedJson, actualJson, "Serialized ResourceBDto should match the expected JSON");
+      }, "Serializing ResourceBDto should not throw an exception");
    }
    
    private String getJsonRepresentation(final ResourceBDto pResourceBDto) {
@@ -28,16 +30,14 @@ class ResourceBDtoTest {
    }
    
    @Test
-   void test_JSON_deserialization() {
+   void fromJson_ValidResourceBDtoJson_ReturnsResourceBDto() {
       final ResourceBDto resourceDtoExpected = DtoHelper.createResourceBDto();
       final String json = getJsonRepresentation(resourceDtoExpected);
       
-      try {
+      assertDoesNotThrow(() -> {
          final ObjectMapper mapper = new ObjectMapper();
          final ResourceBDto resourceDto = mapper.readValue(json, ResourceBDto.class);
-         assertEquals(resourceDtoExpected, resourceDto);
-      } catch (final IOException ignored) {
-         fail("Deserialization should not throw an exception.");
-      }
+         assertEquals(resourceDtoExpected, resourceDto, "Deserialized JSON should match the original ResourceBDto");
+      }, "Deserializing valid ResourceBDto JSON should not throw an exception");
    }
 }

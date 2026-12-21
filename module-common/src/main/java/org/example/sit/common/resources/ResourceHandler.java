@@ -9,10 +9,17 @@ import java.util.stream.Collectors;
 /**
  * Handler for {@code ResourceXDto} elements.
  *
- * @param <T> The type of the DTO which will be stored.
+ * @param <T> The type of the DTO which will be processed.
  */
 public class ResourceHandler<T> {
    private static final Map<Long, Object> RESOURCES = new LinkedHashMap<>();
+   
+   /**
+    * Create a new instance of this handler.
+    */
+   public ResourceHandler() {
+      // Do nothing
+   }
    
    /**
     * Add a resource.
@@ -21,7 +28,7 @@ public class ResourceHandler<T> {
     * @param pResourceDto The data of the resource.
     */
    public void addResource(final long pId, final T pResourceDto) {
-      RESOURCES.put(Long.valueOf(pId), pResourceDto);
+      RESOURCES.put(pId, pResourceDto);
    }
    
    /**
@@ -38,12 +45,12 @@ public class ResourceHandler<T> {
     * Return the data of the resource with the given ID.
     *
     * @param pId The ID of the resource.
-    * @return The data of the resource with the given ID, <code>null</code> if the resource with the given ID does not
+    * @return The data of the resource with the given ID, {@code null} if the resource with the given ID does not
     * exist.
     */
    @SuppressWarnings("unchecked")
    public T getResource(final long pId) {
-      return (T) RESOURCES.get(Long.valueOf(pId));
+      return (T) RESOURCES.get(pId);
    }
    
    /**
@@ -62,7 +69,7 @@ public class ResourceHandler<T> {
     * @return {@code true} if a resource with the given ID is available, {@code false} otherwise.
     */
    public boolean hasResource(final long pId) {
-      return RESOURCES.containsKey(Long.valueOf(pId));
+      return RESOURCES.containsKey(pId);
    }
    
    /**
@@ -72,7 +79,7 @@ public class ResourceHandler<T> {
     * @param pResourceDto The data of the resource.
     */
    public void replaceResource(final long pId, final T pResourceDto) {
-      RESOURCES.replace(Long.valueOf(pId), pResourceDto);
+      RESOURCES.replace(pId, pResourceDto);
    }
    
    /**
@@ -88,6 +95,6 @@ public class ResourceHandler<T> {
     * @param pId The ID of the resource to remove.
     */
    public void removeResource(final long pId) {
-      RESOURCES.remove(Long.valueOf(pId));
+      RESOURCES.remove(pId);
    }
 }

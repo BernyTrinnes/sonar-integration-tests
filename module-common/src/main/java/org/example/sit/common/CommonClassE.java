@@ -35,6 +35,7 @@ package org.example.sit.common;
  *    </li>
  * </ul>
  */
+@SuppressWarnings("ManualMinMaxCalculation")
 public class CommonClassE {
    /**
     * Initialize this class.
@@ -73,7 +74,7 @@ public class CommonClassE {
     * @return The greater value of {@code pArg1} and {@code pArg2}.
     */
    public float max(final float pArg1, final float pArg2) {
-      if (pArg1 != pArg1) { // NOSONAR
+      if (pArg1 != pArg1) {
          // pArg1 is NaN
          return pArg1;
       }
@@ -88,7 +89,7 @@ public class CommonClassE {
     * @return The greater value of {@code pArg1} and {@code pArg2}.
     */
    public double max(final double pArg1, final double pArg2) {
-      if (pArg1 != pArg1) { // NOSONAR
+      if (pArg1 != pArg1) {
          // pArg1 is NaN
          return pArg1;
       }
@@ -125,7 +126,7 @@ public class CommonClassE {
     * @return The smaller value of {@code pArg1} and {@code pArg2}.
     */
    public float min(final float pArg1, final float pArg2) {
-      if (pArg1 != pArg1) { // NOSONAR
+      if (pArg1 != pArg1) {
          // pArg1 is NaN
          return pArg1;
       }
@@ -140,7 +141,7 @@ public class CommonClassE {
     * @return The smaller value of {@code pArg1} and {@code pArg2}.
     */
    public double min(final double pArg1, final double pArg2) {
-      if (pArg1 != pArg1) { // NOSONAR
+      if (pArg1 != pArg1) {
          // pArg1 is NaN
          return pArg1;
       }
