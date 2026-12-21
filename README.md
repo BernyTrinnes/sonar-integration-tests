@@ -34,6 +34,5 @@ If a Sonar edition is in use which supports SCM branch analysis:
 mvn sonar:sonar -Pcoverage -Dsonar.host.url=<sonar url> -Dsonar.token=<token> -Dsonar.branch.name=$(git rev-parse --abbrev-ref HEAD)
 ```
 
-
 Sonar status:\
 ![Sonar status](sonar-status.png)
