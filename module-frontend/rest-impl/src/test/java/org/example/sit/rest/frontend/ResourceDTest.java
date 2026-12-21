@@ -12,10 +12,11 @@ import java.util.AbstractMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import javax.ws.rs.core.Response;
 
+import jakarta.ws.rs.core.Response;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.RandomUtils;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.example.sit.common.resources.ResourceHandler;
 import org.example.sit.rest.frontend.dto.DtoHelper;
 import org.example.sit.rest.frontend.dto.ResourceDDto;
@@ -38,130 +39,214 @@ class ResourceDTest {
    
    @Test
    @SuppressWarnings("unchecked")
-   void test_getAvailability_Success() {
+   void getAvailability_ResourceAvailable_ReturnsAvailableStatus() {
       final Response response = this.resourceD.getAvailability();
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.OK);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(Map.class);
+      assertThat(response)
+            .as("Availability request should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Availability response should have OK status")
+            .isNotNull()
+            .isEqualTo(Response.Status.OK);
+      assertThat(response.hasEntity())
+            .as("Availability response should include an entity")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Availability response entity should be a map")
+            .isNotNull()
+            .isInstanceOf(Map.class);
       final Map<Object, Object> entity = (Map<Object, Object>) response.getEntity();
-      assertThat(entity).hasSize(2).containsOnlyKeys("available", "timestamp").containsEntry("available", Boolean.TRUE);
+      assertThat(entity)
+            .as("Availability entity should contain the availability flag and timestamp")
+            .hasSize(2)
+            .containsOnlyKeys("available", "timestamp")
+            .containsEntry("available", Boolean.TRUE);
    }
    
    @Test
-   void test_getAllResourceD_NotFound() {
-      when(this.resourceHandler.hasResources()).thenReturn(false);
+   void getAllResourceD_NoResources_ReturnsNotFound() {
+      when(this.resourceHandler.hasResources()).thenReturn(Boolean.FALSE);
       
       final Response response = this.resourceD.getAllResourceD();
       
       verify(this.resourceHandler).hasResources();
       verify(this.resourceHandler, never()).getAllResources();
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.NOT_FOUND);
-      assertThat(response.hasEntity()).isFalse();
-      assertThat(response.getEntity()).isNull();
+      assertThat(response)
+            .as("Listing resources should return a response when none exist")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Listing no resources should return NOT_FOUND status")
+            .isNotNull()
+            .isEqualTo(Response.Status.NOT_FOUND);
+      assertThat(response.hasEntity())
+            .as("Not-found list response should not have an entity")
+            .isFalse();
+      assertThat(response.getEntity())
+            .as("Not-found list response entity should be null")
+            .isNull();
    }
    
    @Test
-   void test_getAllResourceD_Success() {
-      when(this.resourceHandler.hasResources()).thenReturn(true);
+   void getAllResourceD_ResourcesExist_ReturnsResources() {
+      when(this.resourceHandler.hasResources()).thenReturn(Boolean.TRUE);
       final ResourceDDto resourceDDto1 = DtoHelper.createResourceDDto();
       final ResourceDDto resourceDDto2 = DtoHelper.createResourceDDto();
       final ResourceDDto resourceDDto3 = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.getAllResources()).thenReturn(Arrays.asList(resourceDDto1, resourceDDto2,
-            resourceDDto3));
+      when(this.resourceHandler.getAllResources())
+            .thenReturn(Arrays.asList(resourceDDto1, resourceDDto2, resourceDDto3));
       
       final Response response = this.resourceD.getAllResourceD();
       
       verify(this.resourceHandler).hasResources();
       verify(this.resourceHandler).getAllResources();
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.OK);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(List.class).asList()
+      assertThat(response)
+            .as("Listing existing resources should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Listing existing resources should return OK status")
+            .isNotNull()
+            .isEqualTo(Response.Status.OK);
+      assertThat(response.hasEntity())
+            .as("Successful list response should include an entity")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Successful list response should contain the requested resources")
+            .isNotNull()
+            .isInstanceOf(List.class)
+            .asInstanceOf(InstanceOfAssertFactories.LIST)
             .containsExactly(resourceDDto1, resourceDDto2, resourceDDto3);
    }
    
    @Test
-   void test_deleteAllResourceD_Success() {
+   void deleteAllResourceD_ResourcesExist_ReturnsOk() {
       final Response response = this.resourceD.deleteAllResourceD();
       
       verify(this.resourceHandler).removeAllResources();
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.OK);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Clearing resources should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Clearing resources should return OK status")
+            .isNotNull()
+            .isEqualTo(Response.Status.OK);
+      assertThat(response.hasEntity())
+            .as("Clear response should include its status entity")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Clear response should confirm that resources were cleared")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("cleared", Boolean.TRUE));
    }
    
    @Test
-   void test_createResourceD_BadRequest() {
+   void createResourceD_NullResource_ReturnsBadRequest() {
       final Response response = this.resourceD.createResourceD(null);
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.BAD_REQUEST);
-      assertThat(response.hasEntity()).isFalse();
-      assertThat(response.getEntity()).isNull();
+      assertThat(response)
+            .as("Creating a null resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Creating a null resource should return BAD_REQUEST status")
+            .isNotNull()
+            .isEqualTo(Response.Status.BAD_REQUEST);
+      assertThat(response.hasEntity())
+            .as("Bad-request response should not contain an entity")
+            .isFalse();
+      assertThat(response.getEntity())
+            .as("Bad-request response entity should be null")
+            .isNull();
    }
    
    @Test
-   void test_createResourceD_Conflict() {
+   void createResourceD_ExistingResource_ReturnsConflict() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       
       final Response response = this.resourceD.createResourceD(resourceDDto);
       
       verify(this.resourceHandler).hasResource(resourceDDto.getIdD());
       verify(this.resourceHandler, never()).addResource(anyLong(), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.CONFLICT);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Creating a resource with an existing identifier should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Duplicate resource creation should return CONFLICT status")
+            .isNotNull()
+            .isEqualTo(Response.Status.CONFLICT);
+      assertThat(response.hasEntity())
+            .as("Conflict response should include the duplicate identifier")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Conflict response should identify the existing resource")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("id", resourceDDto.getIdD()));
    }
    
    @Test
-   void test_createResourceD_Success() {
+   void createResourceD_ResourceDoesNotExist_ReturnsCreated() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(false);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.FALSE);
       
       final Response response = this.resourceD.createResourceD(resourceDDto);
       
       verify(this.resourceHandler).hasResource(resourceDDto.getIdD());
       verify(this.resourceHandler).addResource(resourceDDto.getIdD(), resourceDDto);
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.CREATED);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class).isEqualTo(resourceDDto);
+      assertThat(response)
+            .as("Creating a resource with an available identifier should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful resource creation should return CREATED status")
+            .isNotNull()
+            .isEqualTo(Response.Status.CREATED);
+      assertThat(response.hasEntity())
+            .as("Successful resource creation should include the created resource")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Successful resource creation should return the created resource")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
+            .isEqualTo(resourceDDto);
    }
    
    @Test
-   void test_getResourceD_NotFound() {
-      final long id = RandomUtils.nextLong();
-      when(this.resourceHandler.hasResource(id)).thenReturn(false);
+   void getResourceD_ResourceDoesNotExist_ReturnsNotFound() {
+      final long id = RandomUtils.secure().randomLong();
+      when(this.resourceHandler.hasResource(id)).thenReturn(Boolean.FALSE);
       
       final Response response = this.resourceD.getResourceD(id);
       
       verify(this.resourceHandler).hasResource(id);
       verify(this.resourceHandler, never()).getResource(id);
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.NOT_FOUND);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Requesting a missing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Requesting a missing resource should return NOT_FOUND status")
+            .isNotNull()
+            .isEqualTo(Response.Status.NOT_FOUND);
+      assertThat(response.hasEntity())
+            .as("Not-found resource response should include the missing identifier")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Not-found resource response should identify the missing resource")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("id", id));
    }
    
    @Test
-   void test_getResourceD_Success() {
+   void getResourceD_ResourceExists_ReturnsResource() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       when(this.resourceHandler.getResource(resourceDDto.getIdD()))
             .thenReturn(DtoHelper.cloneResourceDDto(resourceDDto));
       
@@ -170,50 +255,81 @@ class ResourceDTest {
       verify(this.resourceHandler).hasResource(resourceDDto.getIdD());
       verify(this.resourceHandler).getResource(resourceDDto.getIdD());
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.OK);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class).isEqualTo(resourceDDto);
+      assertThat(response)
+            .as("Requesting an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Existing resource response should return OK status")
+            .isNotNull()
+            .isEqualTo(Response.Status.OK);
+      assertThat(response.hasEntity())
+            .as("Existing resource response should include an entity")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Existing resource response should contain the requested resource")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
+            .isEqualTo(resourceDDto);
    }
    
    @Test
-   void test_deleteResourceD_NotFound() {
-      final long id = RandomUtils.nextLong();
-      when(this.resourceHandler.hasResource(id)).thenReturn(false);
+   void deleteResourceD_ResourceDoesNotExist_ReturnsNotFound() {
+      final long id = RandomUtils.secure().randomLong();
+      when(this.resourceHandler.hasResource(id)).thenReturn(Boolean.FALSE);
       
       final Response response = this.resourceD.deleteResourceD(id);
       
       verify(this.resourceHandler).hasResource(id);
       verify(this.resourceHandler, never()).removeResource(id);
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.NOT_FOUND);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Deleting a missing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Deleting a missing resource should return NOT_FOUND status")
+            .isNotNull()
+            .isEqualTo(Response.Status.NOT_FOUND);
+      assertThat(response.hasEntity())
+            .as("Not-found delete response should include the missing identifier")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Not-found delete response should identify the missing resource")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("id", id));
    }
    
    @Test
-   void test_deleteResourceD_Success() {
-      final long id = RandomUtils.nextLong();
-      when(this.resourceHandler.hasResource(id)).thenReturn(true);
+   void deleteResourceD_ResourceExists_ReturnsDeleted() {
+      final long id = RandomUtils.secure().randomLong();
+      when(this.resourceHandler.hasResource(id)).thenReturn(Boolean.TRUE);
       
       final Response response = this.resourceD.deleteResourceD(id);
       
       verify(this.resourceHandler).hasResource(id);
       verify(this.resourceHandler).removeResource(id);
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.OK);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Deleting an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful delete should return OK status")
+            .isNotNull()
+            .isEqualTo(Response.Status.OK);
+      assertThat(response.hasEntity())
+            .as("Successful delete response should include the deleted identifier")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Successful delete response should identify the deleted resource")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("deleted", id));
    }
    
    @Test
-   void test_updateResourceD_NotFound() {
-      final long id = RandomUtils.nextLong();
-      when(this.resourceHandler.hasResource(id)).thenReturn(false);
+   void updateResourceD_ResourceDoesNotExist_ReturnsNotFound() {
+      final long id = RandomUtils.secure().randomLong();
+      when(this.resourceHandler.hasResource(id)).thenReturn(Boolean.FALSE);
       
       final Response response = this.resourceD.updateResourceD(id, ResourceDDto.builder().build());
       
@@ -221,16 +337,26 @@ class ResourceDTest {
       verify(this.resourceHandler, never()).getResource(id);
       verify(this.resourceHandler, never()).replaceResource(eq(id), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.NOT_FOUND);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Updating a missing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Updating a missing resource should return NOT_FOUND status")
+            .isNotNull()
+            .isEqualTo(Response.Status.NOT_FOUND);
+      assertThat(response.hasEntity())
+            .as("Not-found update response should include the missing identifier")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Not-found update response should identify the missing resource")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("id", id));
    }
    
    @Test
-   void test_updateResourceD_BadRequest() {
-      final long id = RandomUtils.nextLong();
+   void updateResourceD_NullResource_ReturnsBadRequest() {
+      final long id = RandomUtils.secure().randomLong();
       
       final Response response = this.resourceD.updateResourceD(id, null);
       
@@ -238,17 +364,27 @@ class ResourceDTest {
       verify(this.resourceHandler, never()).getResource(id);
       verify(this.resourceHandler, never()).replaceResource(eq(id), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.BAD_REQUEST);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(AbstractMap.SimpleEntry.class)
+      assertThat(response)
+            .as("Updating a resource with a null body should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Updating a resource with a null body should return BAD_REQUEST status")
+            .isNotNull()
+            .isEqualTo(Response.Status.BAD_REQUEST);
+      assertThat(response.hasEntity())
+            .as("Bad-request update response should include the resource identifier")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Bad-request update response should identify the resource")
+            .isNotNull()
+            .isInstanceOf(AbstractMap.SimpleEntry.class)
             .isEqualTo(new AbstractMap.SimpleEntry<>("id", id));
    }
    
    @Test
-   void test_updateResourceD_Success() {
+   void updateResourceD_ValidResource_ReturnsUpdatedResource() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       when(this.resourceHandler.getResource(resourceDDto.getIdD()))
             .thenReturn(DtoHelper.cloneResourceDDto(resourceDDto));
       
@@ -259,10 +395,20 @@ class ResourceDTest {
       verify(this.resourceHandler).getResource(resourceDDto.getIdD());
       verify(this.resourceHandler).replaceResource(eq(resourceDDto.getIdD()), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.ACCEPTED);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class)
+      assertThat(response)
+            .as("Updating an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful resource update should return ACCEPTED status")
+            .isNotNull()
+            .isEqualTo(Response.Status.ACCEPTED);
+      assertThat(response.hasEntity())
+            .as("Successful resource update should include the updated resource")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Updated resource should contain the requested field values")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
             .hasFieldOrPropertyWithValue("idD", resourceDDto.getIdD())
             .hasFieldOrPropertyWithValue("paramD1", resourceDDtoToUpdate.getParamD1())
             .hasFieldOrPropertyWithValue("paramD2", resourceDDtoToUpdate.getParamD2())
@@ -271,15 +417,15 @@ class ResourceDTest {
    }
    
    @Test
-   void test_updateResourceD_OnlyParam1_Success() {
+   void updateResourceD_OnlyParam1Provided_UpdatesOnlyParam1() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       when(this.resourceHandler.getResource(resourceDDto.getIdD()))
             .thenReturn(DtoHelper.cloneResourceDDto(resourceDDto));
       
       final ResourceDDto resourceDDtoToUpdate = ResourceDDto.builder()
             .idD(resourceDDto.getIdD())
-            .paramD1(RandomStringUtils.randomAlphanumeric(12))
+            .paramD1(RandomStringUtils.secure().nextAlphanumeric(12))
             .build();
       final Response response = this.resourceD.updateResourceD(resourceDDto.getIdD(), resourceDDtoToUpdate);
       
@@ -287,10 +433,20 @@ class ResourceDTest {
       verify(this.resourceHandler).getResource(resourceDDto.getIdD());
       verify(this.resourceHandler).replaceResource(eq(resourceDDto.getIdD()), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.ACCEPTED);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class)
+      assertThat(response)
+            .as("Updating an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful resource update should return ACCEPTED status")
+            .isNotNull()
+            .isEqualTo(Response.Status.ACCEPTED);
+      assertThat(response.hasEntity())
+            .as("Successful resource update should include the updated resource")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Updating only paramD1 should preserve other fields and apply the new value")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
             .hasFieldOrPropertyWithValue("idD", resourceDDto.getIdD())
             .hasFieldOrPropertyWithValue("paramD1", resourceDDtoToUpdate.getParamD1())
             .hasFieldOrPropertyWithValue("paramD2", resourceDDto.getParamD2())
@@ -299,15 +455,15 @@ class ResourceDTest {
    }
    
    @Test
-   void test_updateResourceD_OnlyParam2_Success() {
+   void updateResourceD_OnlyParam2Provided_UpdatesOnlyParam2() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       when(this.resourceHandler.getResource(resourceDDto.getIdD()))
             .thenReturn(DtoHelper.cloneResourceDDto(resourceDDto));
       
       final ResourceDDto resourceDDtoToUpdate = ResourceDDto.builder()
             .idD(resourceDDto.getIdD())
-            .paramD2(RandomUtils.nextInt())
+            .paramD2(RandomUtils.secure().randomInt())
             .build();
       final Response response = this.resourceD.updateResourceD(resourceDDto.getIdD(), resourceDDtoToUpdate);
       
@@ -315,10 +471,20 @@ class ResourceDTest {
       verify(this.resourceHandler).getResource(resourceDDto.getIdD());
       verify(this.resourceHandler).replaceResource(eq(resourceDDto.getIdD()), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.ACCEPTED);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class)
+      assertThat(response)
+            .as("Updating an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful resource update should return ACCEPTED status")
+            .isNotNull()
+            .isEqualTo(Response.Status.ACCEPTED);
+      assertThat(response.hasEntity())
+            .as("Successful resource update should include the updated resource")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Updating only paramD2 should preserve other fields and apply the new value")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
             .hasFieldOrPropertyWithValue("idD", resourceDDto.getIdD())
             .hasFieldOrPropertyWithValue("paramD1", resourceDDto.getParamD1())
             .hasFieldOrPropertyWithValue("paramD2", resourceDDtoToUpdate.getParamD2())
@@ -327,9 +493,9 @@ class ResourceDTest {
    }
    
    @Test
-   void test_updateResourceD_OnlyParam3_Success() {
+   void updateResourceD_OnlyParam3Provided_UpdatesOnlyParam3() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       when(this.resourceHandler.getResource(resourceDDto.getIdD()))
             .thenReturn(DtoHelper.cloneResourceDDto(resourceDDto));
       
@@ -343,10 +509,20 @@ class ResourceDTest {
       verify(this.resourceHandler).getResource(resourceDDto.getIdD());
       verify(this.resourceHandler).replaceResource(eq(resourceDDto.getIdD()), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.ACCEPTED);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class)
+      assertThat(response)
+            .as("Updating an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful resource update should return ACCEPTED status")
+            .isNotNull()
+            .isEqualTo(Response.Status.ACCEPTED);
+      assertThat(response.hasEntity())
+            .as("Successful resource update should include the updated resource")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Updating only paramD3 should preserve other fields and apply the new value")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
             .hasFieldOrPropertyWithValue("idD", resourceDDto.getIdD())
             .hasFieldOrPropertyWithValue("paramD1", resourceDDto.getParamD1())
             .hasFieldOrPropertyWithValue("paramD2", resourceDDto.getParamD2())
@@ -355,9 +531,9 @@ class ResourceDTest {
    }
    
    @Test
-   void test_updateResourceD_OnlyParam4_Success() {
+   void updateResourceD_OnlyParam4Provided_UpdatesOnlyParam4() {
       final ResourceDDto resourceDDto = DtoHelper.createResourceDDto();
-      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(true);
+      when(this.resourceHandler.hasResource(resourceDDto.getIdD())).thenReturn(Boolean.TRUE);
       when(this.resourceHandler.getResource(resourceDDto.getIdD()))
             .thenReturn(DtoHelper.cloneResourceDDto(resourceDDto));
       
@@ -371,10 +547,20 @@ class ResourceDTest {
       verify(this.resourceHandler).getResource(resourceDDto.getIdD());
       verify(this.resourceHandler).replaceResource(eq(resourceDDto.getIdD()), any(ResourceDDto.class));
       
-      assertThat(response).isNotNull();
-      assertThat(response.getStatusInfo()).isNotNull().isEqualTo(Response.Status.ACCEPTED);
-      assertThat(response.hasEntity()).isTrue();
-      assertThat(response.getEntity()).isNotNull().isInstanceOf(ResourceDDto.class)
+      assertThat(response)
+            .as("Updating an existing resource should return a response")
+            .isNotNull();
+      assertThat(response.getStatusInfo())
+            .as("Successful resource update should return ACCEPTED status")
+            .isNotNull()
+            .isEqualTo(Response.Status.ACCEPTED);
+      assertThat(response.hasEntity())
+            .as("Successful resource update should include the updated resource")
+            .isTrue();
+      assertThat(response.getEntity())
+            .as("Updating only paramD4 should preserve other fields and apply the new value")
+            .isNotNull()
+            .isInstanceOf(ResourceDDto.class)
             .hasFieldOrPropertyWithValue("idD", resourceDDto.getIdD())
             .hasFieldOrPropertyWithValue("paramD1", resourceDDto.getParamD1())
             .hasFieldOrPropertyWithValue("paramD2", resourceDDto.getParamD2())

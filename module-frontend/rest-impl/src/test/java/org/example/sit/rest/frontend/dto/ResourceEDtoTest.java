@@ -1,9 +1,7 @@
 package org.example.sit.rest.frontend.dto;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
-import java.io.IOException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
@@ -14,11 +12,12 @@ import org.junit.jupiter.api.Test;
  */
 class ResourceEDtoTest {
    @Test
-   void test_JSON_serialization() {
+   void toJson_ResourceEDto_ReturnsSerializedJson() {
       final ResourceEDto resourceDto = DtoHelper.createResourceEDto();
       final String expectedJson = getJsonRepresentation(resourceDto);
-      
-      DtoHelper.assertDtoToJson(resourceDto, expectedJson);
+      final String actualJson = assertDoesNotThrow(() -> new ObjectMapper().writeValueAsString(resourceDto),
+            "Serializing ResourceEDto should not throw an exception");
+      assertEquals(expectedJson, actualJson, "Serialized ResourceEDto should match the expected JSON");
    }
    
    private String getJsonRepresentation(final ResourceEDto pResourceEDto) {
@@ -29,16 +28,11 @@ class ResourceEDtoTest {
    }
    
    @Test
-   void test_JSON_deserialization() {
+   void fromJson_ValidResourceEDtoJson_ReturnsResourceEDto() {
       final ResourceEDto resourceDtoExpected = DtoHelper.createResourceEDto();
       final String json = getJsonRepresentation(resourceDtoExpected);
-      
-      try {
-         final ObjectMapper mapper = new ObjectMapper();
-         final ResourceEDto resourceDto = mapper.readValue(json, ResourceEDto.class);
-         assertEquals(resourceDtoExpected, resourceDto);
-      } catch (final IOException ignored) {
-         fail("Deserialization should not throw an exception.");
-      }
+      final ResourceEDto resourceDto = assertDoesNotThrow(() -> new ObjectMapper().readValue(json, ResourceEDto.class),
+            "Deserializing valid ResourceEDto JSON should not throw an exception");
+      assertEquals(resourceDtoExpected, resourceDto, "Deserialized JSON should match the original ResourceEDto");
    }
 }

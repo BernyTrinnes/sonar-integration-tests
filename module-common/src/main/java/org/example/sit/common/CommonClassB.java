@@ -115,7 +115,7 @@ public class CommonClassB {
     * @param pArg1 The first value.
     * @param pArg2 The second value.
     * @return The result of the division.
-    * @throws ArithmeticException If the value of <code>pArg2</code> is <code>0</code>.
+    * @throws ArithmeticException If the value of {@code pArg2} is {@code 0}.
     */
    public int divide(final int pArg1, final int pArg2) {
       return pArg1 / pArg2;
@@ -127,7 +127,7 @@ public class CommonClassB {
     * @param pArg1 The first value.
     * @param pArg2 The second value.
     * @return The result of the division.
-    * @throws ArithmeticException If the value of <code>pArg2</code> is <code>0</code>.
+    * @throws ArithmeticException If the value of {@code pArg2} is {@code 0}.
     */
    public long divide(final long pArg1, final long pArg2) {
       return pArg1 / pArg2;

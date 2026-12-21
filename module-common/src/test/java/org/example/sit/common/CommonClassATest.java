@@ -12,241 +12,319 @@ import org.junit.jupiter.api.Test;
  * Tests for {@code CommonClassA}.
  */
 class CommonClassATest {
-   private static final Offset<Double> OFFSET = Offset.offset(Double.valueOf(0.01));
+   private static final Offset<Double> OFFSET = Offset.offset(0.01);
    
    private CommonClassA classInstance;
    
    @BeforeEach
-   public void setUp() {
+   void setUp() {
       this.classInstance = new CommonClassA();
-      assertNotNull(this.classInstance);
+      assertNotNull(this.classInstance, "CommonClassA instance should be initialized");
    }
    
    @Test
-   void test_getSquareArea_SideLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getSquareArea(CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1));
+   void getSquareArea_SideLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Square area calculation should reject a side below the minimum")
+            .isThrownBy(() -> this.classInstance.getSquareArea(CommonClassesConstants.SIDE_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getSquareArea_SideGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getSquareArea(CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1));
+   void getSquareArea_SideGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Square area calculation should reject a side above the maximum")
+            .isThrownBy(() -> this.classInstance.getSquareArea(CommonClassesConstants.SIDE_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getSquareArea_Success() {
-      assertThat(this.classInstance.getSquareArea(10.0)).isEqualTo(100.0);
+   void getSquareArea_ValidSide_ReturnsArea() {
+      assertThat(this.classInstance.getSquareArea(10.0))
+            .as("Square area calculation for a side of 10.0 should return 100.0")
+            .isEqualTo(100.0);
    }
    
    @Test
-   void test_getSquareCircumference_SideLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getSquareCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1));
+   void getSquareCircumference_SideLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Square circumference calculation should reject a side below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getSquareCircumference(CommonClassesConstants.SIDE_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getSquareCircumference_SideGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getSquareCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1));
+   void getSquareCircumference_SideGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Square circumference calculation should reject a side above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getSquareCircumference(CommonClassesConstants.SIDE_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getSquareCircumference_Success() {
-      assertThat(this.classInstance.getSquareCircumference(20.0)).isEqualTo(80.0);
+   void getSquareCircumference_ValidSide_ReturnsCircumference() {
+      assertThat(this.classInstance.getSquareCircumference(20.0))
+            .as("Square circumference calculation for a side of 20.0 should return 80.0")
+            .isEqualTo(80.0);
    }
    
    @Test
-   void test_getRectangleArea_SideALessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN));
+   void getRectangleArea_SideALessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle area calculation should reject side A below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleArea(CommonClassesConstants.SIDE_VALUE_MIN - 1,
+                        CommonClassesConstants.SIDE_VALUE_MIN));
    }
    
    @Test
-   void test_getRectangleArea_SideBLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MIN,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1));
+   void getRectangleArea_SideBLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle area calculation should reject side B below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleArea(CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getRectangleArea_SideAGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX));
+   void getRectangleArea_SideAGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle area calculation should reject side A above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleArea(CommonClassesConstants.SIDE_VALUE_MAX + 1,
+                        CommonClassesConstants.SIDE_VALUE_MAX));
    }
    
    @Test
-   void test_getRectangleArea_SideBGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MAX,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1));
+   void getRectangleArea_SideBGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle area calculation should reject side B above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleArea(CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getRectangleArea_Success() {
-      assertThat(this.classInstance.getRectangleArea(30.0, 40.0)).isEqualTo(1_200.0);
+   void getRectangleArea_ValidSides_ReturnsArea() {
+      assertThat(this.classInstance.getRectangleArea(30.0, 40.0))
+            .as("Rectangle area calculation for sides 30.0 and 40.0 should return 1200.0")
+            .isEqualTo(1_200.0);
    }
    
    @Test
-   void test_getRectangleCircumference_SideALessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN));
+   void getRectangleCircumference_SideALessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle circumference calculation should reject side A below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleCircumference(CommonClassesConstants.SIDE_VALUE_MIN - 1,
+                        CommonClassesConstants.SIDE_VALUE_MIN));
    }
    
    @Test
-   void test_getRectangleCircumference_SideBLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MIN,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1));
+   void getRectangleCircumference_SideBLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle circumference calculation should reject side B below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleCircumference(CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getRectangleCircumference_SideAGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX));
+   void getRectangleCircumference_SideAGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle circumference calculation should reject side A above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleCircumference(CommonClassesConstants.SIDE_VALUE_MAX + 1,
+                        CommonClassesConstants.SIDE_VALUE_MAX));
    }
    
    @Test
-   void test_getRectangleCircumference_SideBGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getRectangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MAX,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1));
+   void getRectangleCircumference_SideBGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Rectangle circumference calculation should reject side B above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getRectangleCircumference(CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getRectangleCircumference_Success() {
-      assertThat(this.classInstance.getRectangleCircumference(50.0, 60.0)).isEqualTo(220.0);
+   void getRectangleCircumference_ValidSides_ReturnsCircumference() {
+      assertThat(this.classInstance.getRectangleCircumference(50.0, 60.0))
+            .as("Rectangle circumference calculation for sides 50.0 and 60.0 should return 220.0")
+            .isEqualTo(220.0);
    }
    
    @Test
-   void test_getTriangleArea_SideALessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN, CommonClassesConstantsFactory.SIDE_VALUE_MIN));
+   void getTriangleArea_SideALessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle area calculation should reject side A below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleArea(CommonClassesConstants.SIDE_VALUE_MIN - 1,
+                        CommonClassesConstants.SIDE_VALUE_MIN, CommonClassesConstants.SIDE_VALUE_MIN));
    }
    
    @Test
-   void test_getTriangleArea_SideBLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MIN,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1, CommonClassesConstantsFactory.SIDE_VALUE_MIN));
+   void getTriangleArea_SideBLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle area calculation should reject side B below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleArea(CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN - 1,
+                        CommonClassesConstants.SIDE_VALUE_MIN));
    }
    
    @Test
-   void test_getTriangleArea_SideCLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MIN,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN, CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1));
+   void getTriangleArea_SideCLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle area calculation should reject side C below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleArea(CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getTriangleArea_SideAGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX, CommonClassesConstantsFactory.SIDE_VALUE_MAX));
+   void getTriangleArea_SideAGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle area calculation should reject side A above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleArea(CommonClassesConstants.SIDE_VALUE_MAX + 1,
+                        CommonClassesConstants.SIDE_VALUE_MAX, CommonClassesConstants.SIDE_VALUE_MAX));
    }
    
    @Test
-   void test_getTriangleArea_SideBGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MAX,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1, CommonClassesConstantsFactory.SIDE_VALUE_MAX));
+   void getTriangleArea_SideBGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle area calculation should reject side B above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleArea(CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX + 1,
+                        CommonClassesConstants.SIDE_VALUE_MAX));
    }
    
    @Test
-   void test_getTriangleArea_SideCGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleArea(CommonClassesConstantsFactory.SIDE_VALUE_MAX,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX, CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1));
+   void getTriangleArea_SideCGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle area calculation should reject side C above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleArea(CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getTriangleArea_Success() {
-      assertThat(this.classInstance.getTriangleArea(70.0, 80.0, 50.0)).isCloseTo(1_732.05, OFFSET);
+   void getTriangleArea_ValidSides_ReturnsArea() {
+      assertThat(this.classInstance.getTriangleArea(70.0, 80.0, 50.0))
+            .as("Triangle area calculation for sides 70.0, 80.0, and 50.0 should return 1732.05")
+            .isCloseTo(1_732.05, OFFSET);
    }
    
    @Test
-   void test_getTriangleCircumference_SideALessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN, CommonClassesConstantsFactory.SIDE_VALUE_MIN));
+   void getTriangleCircumference_SideALessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle circumference calculation should reject side A below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleCircumference(CommonClassesConstants.SIDE_VALUE_MIN - 1,
+                        CommonClassesConstants.SIDE_VALUE_MIN, CommonClassesConstants.SIDE_VALUE_MIN));
    }
    
    @Test
-   void test_getTriangleCircumference_SideBLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MIN,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1, CommonClassesConstantsFactory.SIDE_VALUE_MIN));
+   void getTriangleCircumference_SideBLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle circumference calculation should reject side B below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleCircumference(CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN - 1,
+                        CommonClassesConstants.SIDE_VALUE_MIN));
    }
    
    @Test
-   void test_getTriangleCircumference_SideCLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MIN,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MIN, CommonClassesConstantsFactory.SIDE_VALUE_MIN - 1));
+   void getTriangleCircumference_SideCLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle circumference calculation should reject side C below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleCircumference(CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN,
+                        CommonClassesConstants.SIDE_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getTriangleCircumference_SideAGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX, CommonClassesConstantsFactory.SIDE_VALUE_MAX));
+   void getTriangleCircumference_SideAGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle circumference calculation should reject side A above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleCircumference(CommonClassesConstants.SIDE_VALUE_MAX + 1,
+                        CommonClassesConstants.SIDE_VALUE_MAX, CommonClassesConstants.SIDE_VALUE_MAX));
    }
    
    @Test
-   void test_getTriangleCircumference_SideBGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MAX,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1, CommonClassesConstantsFactory.SIDE_VALUE_MAX));
+   void getTriangleCircumference_SideBGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle circumference calculation should reject side B above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleCircumference(CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX + 1,
+                        CommonClassesConstants.SIDE_VALUE_MAX));
    }
    
    @Test
-   void test_getTriangleCircumference_SideCGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getTriangleCircumference(CommonClassesConstantsFactory.SIDE_VALUE_MAX,
-                  CommonClassesConstantsFactory.SIDE_VALUE_MAX, CommonClassesConstantsFactory.SIDE_VALUE_MAX + 1));
+   void getTriangleCircumference_SideCGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Triangle circumference calculation should reject side C above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getTriangleCircumference(CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX,
+                        CommonClassesConstants.SIDE_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getTriangleCircumference_Success() {
-      assertThat(this.classInstance.getTriangleCircumference(90.0, 100.0, 70.0)).isEqualTo(260.0);
+   void getTriangleCircumference_ValidSides_ReturnsCircumference() {
+      assertThat(this.classInstance.getTriangleCircumference(90.0, 100.0, 70.0))
+            .as("Triangle circumference calculation for sides 90.0, 100.0, and 70.0 should return 260.0")
+            .isEqualTo(260.0);
    }
    
    @Test
-   void test_getCircleArea_RadiusLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getCircleArea(CommonClassesConstantsFactory.RADIUS_VALUE_MIN - 1));
+   void getCircleArea_RadiusLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Circle area calculation should reject a radius below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getCircleArea(CommonClassesConstants.RADIUS_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getCircleArea_RadiusGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getCircleArea(CommonClassesConstantsFactory.RADIUS_VALUE_MAX + 1));
+   void getCircleArea_RadiusGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Circle area calculation should reject a radius above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getCircleArea(CommonClassesConstants.RADIUS_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getCircleArea_Success() {
-      assertThat(this.classInstance.getCircleArea(25.0)).isCloseTo(1_963.49, OFFSET);
+   void getCircleArea_ValidRadius_ReturnsArea() {
+      assertThat(this.classInstance.getCircleArea(25.0))
+            .as("Circle area calculation for a radius of 25.0 should return 1963.49")
+            .isCloseTo(1_963.49, OFFSET);
    }
    
    @Test
-   void test_getCircleCircumference_RadiusLessThanMinimum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getCircleCircumference(CommonClassesConstantsFactory.RADIUS_VALUE_MIN - 1));
+   void getCircleCircumference_RadiusLessThanMinimum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Circle circumference calculation should reject a radius below the minimum")
+            .isThrownBy(
+                  () -> this.classInstance.getCircleCircumference(CommonClassesConstants.RADIUS_VALUE_MIN - 1));
    }
    
    @Test
-   void test_getCircleCircumference_SideGreaterThanMaximum() {
-      assertThatIllegalArgumentException().isThrownBy(
-            () -> this.classInstance.getCircleCircumference(CommonClassesConstantsFactory.RADIUS_VALUE_MAX + 1));
+   void getCircleCircumference_RadiusGreaterThanMaximum_ThrowsIllegalArgumentException() {
+      assertThatIllegalArgumentException()
+            .as("Circle circumference calculation should reject a radius above the maximum")
+            .isThrownBy(
+                  () -> this.classInstance.getCircleCircumference(CommonClassesConstants.RADIUS_VALUE_MAX + 1));
    }
    
    @Test
-   void test_getCircleCircumference_Success() {
-      assertThat(this.classInstance.getCircleCircumference(35.0)).isCloseTo(219.91, OFFSET);
+   void getCircleCircumference_ValidRadius_ReturnsCircumference() {
+      assertThat(this.classInstance.getCircleCircumference(35.0))
+            .as("Circle circumference calculation for a radius of 35.0 should return 219.91")
+            .isCloseTo(219.91, OFFSET);
    }
 }

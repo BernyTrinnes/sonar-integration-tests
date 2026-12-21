@@ -8,7 +8,6 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.NonNull;
 
 /**
  * The DTO for {@code ResourceF}.
@@ -19,7 +18,6 @@ import lombok.NonNull;
 @JsonRootName(value = "resource-f")
 @JsonPropertyOrder({"id", "param1", "param2", "param3", "param4", "param5", "param6", "param7", "param8"})
 public class ResourceFDto {
-   @NonNull
    @JsonProperty(value = "id", required = true)
    private long idF;
    @JsonProperty(value = "param1")

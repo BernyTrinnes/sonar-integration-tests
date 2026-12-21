@@ -7,11 +7,12 @@ import java.util.stream.Stream;
 
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.RandomUtils;
+import org.example.sit.common.dto.AbstractDtoHelper;
 
 /**
  * Helper methods.
  */
-public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
+public final class DtoHelper extends AbstractDtoHelper {
    private DtoHelper() {
       // Hidden to prevent instantiation
    }
@@ -23,9 +24,9 @@ public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
     */
    public static ResourceADto createResourceADto() {
       return ResourceADto.builder()
-            .idA(RandomUtils.nextLong())
-            .paramA1(RandomStringUtils.randomAlphanumeric(10))
-            .paramA2(RandomUtils.nextBoolean())
+            .idA(RandomUtils.secure().randomLong())
+            .paramA1(RandomStringUtils.secure().nextAlphanumeric(10))
+            .paramA2(RandomUtils.secure().randomBoolean())
             .paramA3(createResourceADtoParam3List())
             .build();
    }
@@ -36,9 +37,9 @@ public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
     * @return A list of random values for the field {@code param3} of a {@code ResourceADto}.
     */
    public static List<Long> createResourceADtoParam3List() {
-      return Stream.generate(RandomUtils::nextLong)
+      return Stream.generate(() -> RandomUtils.secure().randomLong())
             .distinct()
-            .limit(RandomUtils.nextInt(2, 11))
+            .limit(RandomUtils.secure().randomInt(2, 11))
             .collect(Collectors.toCollection(LinkedList::new));
    }
    
@@ -67,11 +68,11 @@ public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
     */
    public static ResourceBDto createResourceBDto() {
       return ResourceBDto.builder()
-            .idB(RandomUtils.nextLong())
-            .paramB1(RandomUtils.nextInt())
-            .paramB2(RandomStringUtils.randomAlphanumeric(10))
-            .paramB3(RandomStringUtils.randomAlphanumeric(11))
-            .paramB4(RandomUtils.nextBoolean())
+            .idB(RandomUtils.secure().randomLong())
+            .paramB1(RandomUtils.secure().randomInt())
+            .paramB2(RandomStringUtils.secure().nextAlphanumeric(10))
+            .paramB3(RandomStringUtils.secure().nextAlphanumeric(11))
+            .paramB4(RandomUtils.secure().randomBoolean())
             .paramB5(createResourceBDtoParam5List())
             .build();
    }
@@ -82,9 +83,9 @@ public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
     * @return A list of random values for the field {@code param5} of a {@code ResourceBDto}.
     */
    public static List<Integer> createResourceBDtoParam5List() {
-      return Stream.generate(RandomUtils::nextInt)
+      return Stream.generate(() -> RandomUtils.secure().randomInt())
             .distinct()
-            .limit(RandomUtils.nextInt(2, 11))
+            .limit(RandomUtils.secure().randomInt(2, 11))
             .collect(Collectors.toCollection(LinkedList::new));
    }
    
@@ -115,13 +116,13 @@ public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
     */
    public static ResourceCDto createResourceCDto() {
       return ResourceCDto.builder()
-            .idC(RandomUtils.nextLong())
-            .paramC1(RandomStringUtils.randomAlphanumeric(10))
-            .paramC2(RandomUtils.nextInt())
-            .paramC3(RandomStringUtils.randomAlphanumeric(10))
-            .paramC4(RandomStringUtils.randomAlphanumeric(11))
-            .paramC5(RandomUtils.nextBoolean())
-            .paramC6(RandomUtils.nextLong())
+            .idC(RandomUtils.secure().randomLong())
+            .paramC1(RandomStringUtils.secure().nextAlphanumeric(10))
+            .paramC2(RandomUtils.secure().randomInt())
+            .paramC3(RandomStringUtils.secure().nextAlphanumeric(10))
+            .paramC4(RandomStringUtils.secure().nextAlphanumeric(11))
+            .paramC5(RandomUtils.secure().randomBoolean())
+            .paramC6(RandomUtils.secure().randomLong())
             .paramC7(createResourceCDtoParam7List())
             .build();
    }
@@ -132,8 +133,8 @@ public final class DtoHelper extends org.example.sit.common.dto.DtoHelper {
     * @return A list of random values for the field {@code param7} of a {@code ResourceCDto}.
     */
    public static List<String> createResourceCDtoParam7List() {
-      return Stream.generate(() -> RandomStringUtils.randomAlphanumeric(5))
-            .limit(RandomUtils.nextInt(2, 11))
+      return Stream.generate(() -> RandomStringUtils.secure().nextAlphanumeric(5))
+            .limit(RandomUtils.secure().randomInt(2, 11))
             .collect(Collectors.toCollection(LinkedList::new));
    }
    

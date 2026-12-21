@@ -14,30 +14,46 @@ class CommonClassETest {
    private CommonClassE classInstance;
    
    @BeforeEach
-   public void setUp() {
+   void setUp() {
       this.classInstance = new CommonClassE();
-      assertNotNull(this.classInstance);
+      assertNotNull(this.classInstance, "CommonClassE instance should be initialized");
    }
    
    @Test
-   void test_max_int_Success() {
-      final int arg1 = RandomUtils.nextInt(0, Integer.MAX_VALUE / 2);
-      assertThat(this.classInstance.max(arg1, arg1)).isEqualTo(arg1);
+   void max_IntValues_ReturnsMaximumValue() {
+      final int arg1 = RandomUtils.secure().randomInt(0, Integer.MAX_VALUE / 2);
+      assertThat(this.classInstance.max(arg1, arg1))
+            .as("Maximum of equal integer values")
+            .isEqualTo(arg1);
       
-      final int arg2 = RandomUtils.nextInt(arg1 + 1, Integer.MAX_VALUE);
-      assertThat(this.classInstance.max(arg1, arg2)).isEqualTo(arg2);
-      assertThat(this.classInstance.max(arg2, arg1)).isEqualTo(arg2);
-      assertThat(this.classInstance.max(arg1, -1 * arg2)).isEqualTo(arg1);
+      final int arg2 = RandomUtils.secure().randomInt(arg1 + 1, Integer.MAX_VALUE);
+      assertThat(this.classInstance.max(arg1, arg2))
+            .as("Maximum when the larger integer is second")
+            .isEqualTo(arg2);
+      assertThat(this.classInstance.max(arg2, arg1))
+            .as("Maximum when the larger integer is first")
+            .isEqualTo(arg2);
+      assertThat(this.classInstance.max(arg1, -1 * arg2))
+            .as("Maximum of a positive and negative integer")
+            .isEqualTo(arg1);
    }
    
    @Test
-   void test_max_long_Success() {
-      final long arg1 = RandomUtils.nextLong(0, Long.MAX_VALUE / 2);
-      assertThat(this.classInstance.max(arg1, arg1)).isEqualTo(arg1);
+   void max_LongValues_ReturnsMaximumValue() {
+      final long arg1 = RandomUtils.secure().randomLong(0, Long.MAX_VALUE / 2);
+      assertThat(this.classInstance.max(arg1, arg1))
+            .as("Maximum of equal long values")
+            .isEqualTo(arg1);
       
-      final long arg2 = RandomUtils.nextLong(arg1 + 1, Long.MAX_VALUE);
-      assertThat(this.classInstance.max(arg1, arg2)).isEqualTo(arg2);
-      assertThat(this.classInstance.max(arg2, arg1)).isEqualTo(arg2);
-      assertThat(this.classInstance.max(arg1, -1 * arg2)).isEqualTo(arg1);
+      final long arg2 = RandomUtils.secure().randomLong(arg1 + 1, Long.MAX_VALUE);
+      assertThat(this.classInstance.max(arg1, arg2))
+            .as("Maximum when the larger long is second")
+            .isEqualTo(arg2);
+      assertThat(this.classInstance.max(arg2, arg1))
+            .as("Maximum when the larger long is first")
+            .isEqualTo(arg2);
+      assertThat(this.classInstance.max(arg1, -1 * arg2))
+            .as("Maximum of a positive and negative long")
+            .isEqualTo(arg1);
    }
 }
